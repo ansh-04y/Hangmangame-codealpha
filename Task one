@@ -1,0 +1,111 @@
+import random
+import string
+
+WORDS = ["python", "hangman", "banana", "algorithm", "keyboard"]
+MAX_WRONG = 6
+
+HANGMAN_PICS = [
+    """
+     +---+
+         |
+         |
+         |
+        ===""",
+    """
+     +---+
+     O   |
+         |
+         |
+        ===""",
+    """
+     +---+
+     O   |
+     |   |
+         |
+        ===""",
+    """
+     +---+
+     O   |
+    /|   |
+         |
+        ===""",
+    """
+     +---+
+     O   |
+    /|\\  |
+         |
+        ===""",
+    """
+     +---+
+     O   |
+    /|\\  |
+    /    |
+        ===""",
+    """
+     +---+
+     O   |
+    /|\\  |
+    / \\  |
+        ==="""
+]
+
+def choose_word():
+    return random.choice(WORDS)
+
+def display_state(secret, correct_letters, wrong_letters):
+    # show hangman pic
+    print(HANGMAN_PICS[len(wrong_letters)])
+    # show current word with underscores
+    displayed = " ".join([ch if ch in correct_letters else "_" for ch in secret])
+    print("\nWord: ", displayed)
+    if wrong_letters:
+        print("Wrong guesses:", ", ".join(sorted(wrong_letters)))
+    print(f"Guesses left: {MAX_WRONG - len(wrong_letters)}\n")
+
+def get_guess(already_guessed):
+    while True:
+        guess = input("Enter a letter: ").strip().lower()
+        if len(guess) != 1:
+            print("Please enter exactly one character.")
+            continue
+        if guess not in string.ascii_lowercase:
+            print("Please enter a letter (a-z).")
+            continue
+        if guess in already_guessed:
+            print("You've already guessed that letter. Try a different one.")
+            continue
+        return guess
+
+def play():
+    secret = choose_word()
+    correct_letters = set()
+    wrong_letters = set()
+    all_guessed = set()
+
+    print("Welcome to Hangman! Guess the word.")
+    # main loop
+    while True:
+        display_state(secret, correct_letters, wrong_letters)
+
+        # check for lose
+        if len(wrong_letters) >= MAX_WRONG:
+            print("You've been hanged! The word was:", secret)
+            break
+
+        # check for win
+        if all(ch in correct_letters for ch in secret):
+            print("Congratulations! You guessed the word:", secret)
+            break
+
+        guess = get_guess(all_guessed)
+        all_guessed.add(guess)
+
+        if guess in secret:
+            correct_letters.add(guess)
+            print(f"Good job! '{guess}' is in the word.\n")
+        else:
+            wrong_letters.add(guess)
+            print(f"Sorry, '{guess}' is NOT in the word.\n")
+
+if __name__ == "__main__":
+    play()
